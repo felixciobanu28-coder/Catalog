@@ -1,0 +1,275 @@
+```html
+<!DOCTYPE html>
+<html lang="ro"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#203a43">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catalog Tineri PRO</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+}
+
+h1,h2,h3{
+    text-align:center;
+}
+
+.card{
+    background:rgba(255,255,255,0.08);
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:20px;
+}
+
+.rules{
+    line-height:1.7;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    background:white;
+    color:#203a43;
+}
+
+button:hover{
+    transform:scale(1.02);
+}
+
+.deleteBtn{
+    background:#d62828;
+    color:white;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid rgba(255,255,255,0.2);
+    text-align:center;
+}
+
+#deleteOptions{
+    display:none;
+    margin-top:15px;
+    text-align:left;
+}
+
+#deleteOptions label{
+    display:block;
+    margin:10px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>📊 Catalog Tineri PRO</h1>
+
+<div class="card rules">
+<h2>📜 Reguli</h2>
+
+<p>La fiecare <b>4 puncte de penalizare</b>, persoana care a dobândit 4 puncte va primi o pedeapsă.</p>
+
+<p>Punctele de penalizare se dobândesc atunci când:</p>
+
+<ul>
+<li>Plecăm în parc în timpul programului.</li>
+<li>Vorbim urât la biserică.</li>
+<li>Țipăm unii la alții.</li>
+<li>Ne comportăm ca niște copii.</li>
+<li>Ne supărăm din nimicuri.</li>
+<li>Ne amenințăm.</li>
+<li>Ne jignim.</li>
+<li>Ne lovim.</li>
+<li>Nu suntem serioși la repetiții sau în timpul programului.</li>
+<li>Stăm pe telefoane în timpul programului (maxim 2 minute).</li>
+</ul>
+
+<p><b>Pedeapsa:</b><br>
+Persoana aduce suc și prăjituri pentru toți și trebuie să învețe și să spună un verset biblic ales de grup.</p>
+
+</div>
+
+<div class="card">
+<h2>➕ Adaugă punct</h2>
+
+<button onclick="adauga('Felix')">Felix</button>
+<button onclick="adauga('Diana')">Diana</button>
+<button onclick="adauga('Federico')">Federico</button>
+<button onclick="adauga('Giorgio')">Giorgio</button>
+<button onclick="adauga('Sara')">Sara</button>
+<button onclick="adauga('Debora')">Debora</button>
+
+</div>
+
+<div class="card">
+
+<h2>🗑️ Ștergere puncte</h2>
+
+<button class="deleteBtn" onclick="showDeleteOptions()">
+Ștergere puncte
+</button>
+
+<div id="deleteOptions">
+
+<label><input type="checkbox" value="Felix"> Felix</label>
+<label><input type="checkbox" value="Diana"> Diana</label>
+<label><input type="checkbox" value="Federico"> Federico</label>
+<label><input type="checkbox" value="Giorgio"> Giorgio</label>
+<label><input type="checkbox" value="Sara"> Sara</label>
+<label><input type="checkbox" value="Debora"> Debora</label>
+
+<button id="confirmDelete" class="deleteBtn">
+Confirmă ștergerea
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>📋 Puncte actuale</h2>
+
+<table>
+<thead>
+<tr>
+<th>Nume</th>
+<th>Puncte</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+
+import {
+getFirestore,
+doc,
+getDoc,
+setDoc,
+deleteDoc,
+onSnapshot,
+collection
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+
+// ÎNLOCUIEȘTE CU CONFIGUL TĂU FIREBASE
+const firebaseConfig = {
+
+apiKey: "PUNE_AICI",
+authDomain: "PUNE_AICI",
+projectId: "catalog-absente",
+storageBucket: "PUNE_AICI",
+messagingSenderId: "PUNE_AICI",
+appId: "PUNE_AICI"
+
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+
+// ADAUGĂ PUNCT
+window.adauga = async function(nume){
+
+const ref = doc(db,"puncte",nume);
+const snap = await getDoc(ref);
+
+let puncte = 0;
+
+if(snap.exists()){
+puncte = snap.data().puncte;
+}
+
+await setDoc(ref,{
+puncte: puncte + 1
+});
+
+}
+
+
+// AFIȘARE ȘTERGERE
+window.showDeleteOptions = function(){
+
+document.getElementById("deleteOptions").style.display = "block";
+
+}
+
+
+// ȘTERGERE PUNCTE
+document.getElementById("confirmDelete").onclick = async function(){
+
+const selectate = document.querySelectorAll(
+'#deleteOptions input[type="checkbox"]:checked'
+);
+
+for(const persoana of selectate){
+
+await deleteDoc(doc(db,"puncte",persoana.value));
+
+}
+
+selectate.forEach(x => x.checked = false);
+
+alert("Punctele au fost șterse.");
+
+}
+
+
+// TABEL LIVE
+onSnapshot(collection(db,"puncte"),(snapshot)=>{
+
+let html = "";
+
+snapshot.forEach(docSnap=>{
+
+html += `
+<tr>
+<td>${docSnap.id}</td>
+<td>${docSnap.data().puncte}</td>
+</tr>
+`;
+
+});
+
+document.getElementById("tableBody").innerHTML = html;
+
+});
+
+</script>
+
+</body>
+</html>
+```
